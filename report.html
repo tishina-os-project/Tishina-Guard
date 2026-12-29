@@ -1,0 +1,131 @@
+﻿<!-- Създадено и сглобено от Георги Пенчев върху основата на софтуер с отворен код / Created and assembled by Georgi Penchev using open-source components -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tishina Guard v1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141c2e;--line:#29344b;--text:#e9eef8;--muted:#a9b6cc;--accent:#6ee7c0;--warn:#ffd27d;--bad:#ff8c96}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1d3550 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1280px;margin:auto;padding:36px 22px 70px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:8px 0}h2{font-size:19px;margin:0 0 14px}p{margin:8px 0}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:12px}.muted{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}button{background:#263951;color:var(--text);border:1px solid #40546c;border-radius:9px;padding:10px 15px;cursor:pointer;font:inherit;font-weight:600}button:hover,button:focus-visible{border-color:var(--accent)}button[aria-pressed=true]{background:#135748;border-color:var(--accent)}.primary{background:#166a57}
+.overview{display:grid;grid-template-columns:220px 1fr;gap:16px;margin:28px 0 16px}.card{background:rgba(20,28,46,.96);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}.score{font-size:56px;line-height:1;font-weight:750;color:var(--accent);margin:14px 0}.score small{font-size:20px;color:var(--muted)}.warning{color:var(--warn)}.error{color:var(--bad);white-space:pre-wrap;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.wide{grid-column:1/-1}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}th,td{border-bottom:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top;overflow-wrap:anywhere}th{color:var(--muted);font-weight:600;white-space:nowrap}td{min-width:70px}tr:last-child td{border-bottom:0}.badge{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin:3px 6px 3px 0}.good{color:var(--accent)}ul{padding-left:20px;margin:8px 0}footer{margin-top:24px;font-size:13px}.note{font-size:13px}.error-box:empty{display:none}
+@media(max-width:700px){main{padding:24px 14px}.overview,.grid{grid-template-columns:1fr}.wide{grid-column:auto}.score{font-size:46px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="eyebrow">Tishina Guard · v1.0</div><h1 data-i18n="heading"></h1><p class="muted" data-i18n="subtitle"></p><p class="muted note" id="generated"></p></div>
+ <div class="actions"><button type="button" id="en" aria-label="English">EN</button><button type="button" id="bg" aria-label="Български">БГ</button><button type="button" class="primary" id="save" data-i18n="save"></button></div>
+</header>
+<section class="overview">
+ <div class="card"><div class="eyebrow" data-i18n="score"></div><div id="score" class="score"></div><div class="muted note" data-i18n="scoreNote"></div></div>
+ <div class="card"><h2 data-i18n="warnings"></h2><div id="warnings"></div><div id="errors" class="error-box"></div></div>
+</section>
+<div class="grid">
+ <section class="card"><h2 data-i18n="firewall"></h2><div id="firewall"></div></section>
+ <section class="card"><h2 data-i18n="gateways"></h2><p class="muted note" data-i18n="gatewayNote"></p><div id="gateways"></div></section>
+ <section class="card wide"><h2 data-i18n="listeners"></h2><div id="listeners"></div></section>
+ <section class="card wide"><h2 data-i18n="external"></h2><p class="muted note" data-i18n="externalNote"></p><div id="external"></div></section>
+ <section class="card wide"><h2 data-i18n="neighbors"></h2><p class="muted note" data-i18n="neighborNote"></p><div id="neighbors"></div></section>
+ <section class="card wide"><h2 data-i18n="startup"></h2><p class="muted note" data-i18n="startupNote"></p><div id="startup"></div></section>
+</div>
+<footer class="muted"><span data-i18n="footer"></span> · Georgi Penchev</footer>
+</main>
+<script>
+"use strict";
+const data = __REPORT_DATA__;
+const strings = {
+ en: {
+  heading:"Local security & network auditor", subtitle:"A read-only snapshot of this Windows device.", generated:"Generated (UTC)",
+  save:"Save HTML report", score:"Security score", scoreNote:"Heuristic, not a security guarantee. See the README for the calculation.",
+  warnings:"Observations & warnings", incomplete:"Incomplete scan — the score is unavailable. Review the errors below.",
+  noWarnings:"No issues detected by the limited scoring checks. This is not a security guarantee.",
+  disabled:"Disabled firewall profiles", sensitive:"Potentially sensitive services listening on all addresses (ports)",
+  errors:"Collection errors", empty:"No entries found.", unavailable:"Unavailable — collection failed.", enabled:"Enabled", disabledState:"Disabled",
+  firewall:"Windows Firewall", gateways:"Default gateways", gatewayNote:"Default routes; these may include VPN or virtual adapters.",
+  listeners:"TCP listening ports", external:"Established external TCP connections", externalNote:"Only globally routable remote IP addresses are included.",
+  neighbors:"Local network neighbors", neighborNote:"Passive neighbor cache only; entries may be stale or incomplete. No network discovery probes are sent.",
+  startup:"Startup programs", startupNote:"Run / RunOnce registry entries and startup folders for the current user and machine. Other startup mechanisms are not included.",
+  name:"Name", status:"Status", address:"Address", interface:"Interface", metric:"Route metric", local:"Local address", port:"Port",
+  remote:"Remote address", remotePort:"Remote port", process:"Process", pid:"PID", mac:"MAC address", state:"State", command:"Command / path", source:"Source",
+  footer:"Local-only report. Review carefully before sharing; it can contain sensitive system information."
+ },
+ bg: {
+  heading:"Локален одитор на сигурността и мрежата", subtitle:"Снимка само за четене на това Windows устройство.", generated:"Генериран (UTC)",
+  save:"Запази HTML отчета", score:"Оценка на сигурността", scoreNote:"Ориентировъчна оценка, не гаранция за сигурност. Изчислението е описано в README.",
+  warnings:"Наблюдения и предупреждения", incomplete:"Непълно сканиране — оценката не е налична. Прегледайте грешките по-долу.",
+  noWarnings:"Не са открити проблеми от ограничените проверки за оценката. Това не е гаранция за сигурност.",
+  disabled:"Изключени профили на защитната стена", sensitive:"Потенциално чувствителни услуги, слушащи на всички адреси (портове)",
+  errors:"Грешки при събирането", empty:"Няма намерени записи.", unavailable:"Не е налично — събирането е неуспешно.", enabled:"Включен", disabledState:"Изключен",
+  firewall:"Защитна стена на Windows", gateways:"Шлюзове по подразбиране", gatewayNote:"Маршрути по подразбиране; може да включват VPN или виртуални адаптери.",
+  listeners:"Слушащи TCP портове", external:"Активни външни TCP връзки", externalNote:"Показват се само глобално маршрутизируеми отдалечени IP адреси.",
+  neighbors:"Съседни устройства в локалната мрежа", neighborNote:"Само пасивният кеш на съседите; записите може да са остарели или непълни. Не се изпращат заявки за откриване.",
+  startup:"Програми при стартиране", startupNote:"Ключове Run / RunOnce и папки Startup за текущия потребител и системата. Други механизми не са включени.",
+  name:"Име", status:"Състояние", address:"Адрес", interface:"Интерфейс", metric:"Метрика на маршрута", local:"Локален адрес", port:"Порт",
+  remote:"Отдалечен адрес", remotePort:"Отдалечен порт", process:"Процес", pid:"PID", mac:"MAC адрес", state:"Състояние", command:"Команда / път", source:"Източник",
+  footer:"Само локален отчет. Прегледайте го преди споделяне; може да съдържа чувствителна системна информация."
+ }
+};
+let language = "en";
+function text(tag, value, className) {
+ const node = document.createElement(tag); node.textContent = value == null ? "" : String(value);
+ if (className) node.className = className; return node;
+}
+function table(id, rows, columns, errorKey) {
+ const root = document.getElementById(id); root.replaceChildren();
+ if (data.errors[errorKey]) { root.append(text("p", strings[language].unavailable, "error")); return; }
+ if (!rows.length) { root.append(text("p", strings[language].empty, "muted")); return; }
+ const wrap = document.createElement("div"); wrap.className = "table-wrap";
+ const table = document.createElement("table"), head = document.createElement("thead"), hr = document.createElement("tr"), body = document.createElement("tbody");
+ columns.forEach(([label]) => hr.append(text("th", strings[language][label])));
+ head.append(hr);
+ rows.forEach(row => {
+  const tr = document.createElement("tr");
+  columns.forEach(([, key]) => {
+   let value = row[key];
+   if (key === "enabled") value = value ? strings[language].enabled : strings[language].disabledState;
+   tr.append(text("td", value));
+  });
+  body.append(tr);
+ });
+ table.append(head, body); wrap.append(table); root.append(wrap);
+}
+function render() {
+ const s = strings[language]; document.documentElement.lang = language;
+ document.querySelectorAll("[data-i18n]").forEach(node => { node.textContent = s[node.dataset.i18n]; });
+ document.getElementById("generated").textContent = s.generated + ": " + data.generated;
+ for (const lang of ["en","bg"]) document.getElementById(lang).setAttribute("aria-pressed", String(lang === language));
+ const score = document.getElementById("score"); score.replaceChildren();
+ score.append(text("span", data.score == null ? "—" : data.score));
+ if (data.score != null) score.append(text("small", " / 100"));
+ const warnings = document.getElementById("warnings"); warnings.replaceChildren();
+ if (Object.keys(data.errors).length) warnings.append(text("p", s.incomplete, "warning"));
+ if (data.disabledProfiles.length) warnings.append(text("p", s.disabled + ": " + data.disabledProfiles.join(", "), "warning"));
+ if (data.sensitivePorts.length) warnings.append(text("p", s.sensitive + ": " + data.sensitivePorts.join(", "), "warning"));
+ if (!Object.keys(data.errors).length && !data.disabledProfiles.length && !data.sensitivePorts.length) warnings.append(text("p", s.noWarnings, "good"));
+ const errors = document.getElementById("errors"); errors.replaceChildren();
+ if (Object.keys(data.errors).length) {
+  errors.append(text("h2", s.errors)); const list = document.createElement("ul");
+  Object.entries(data.errors).forEach(([key, value]) => list.append(text("li", key + ": " + value, "error"))); errors.append(list);
+ }
+ table("firewall", data.firewall, [["name","name"],["status","enabled"]], "firewall");
+ table("gateways", data.gateways, [["address","address"],["interface","interface"],["metric","metric"]], "gateways");
+ table("listeners", data.listeners, [["local","localAddress"],["port","localPort"],["process","process"],["pid","pid"]], "connections");
+ table("external", data.external, [["local","localAddress"],["port","localPort"],["remote","remoteAddress"],["remotePort","remotePort"],["process","process"],["pid","pid"]], "connections");
+ table("neighbors", data.neighbors, [["address","address"],["mac","mac"],["interface","interface"],["state","state"]], "neighbors");
+ table("startup", data.startup, [["name","name"],["command","command"],["source","source"]], "startup");
+}
+document.getElementById("en").addEventListener("click", () => { language = "en"; render(); });
+document.getElementById("bg").addEventListener("click", () => { language = "bg"; render(); });
+document.getElementById("save").addEventListener("click", () => {
+ const blob = new Blob(["<!doctype html>\n", document.documentElement.outerHTML], {type:"text/html;charset=utf-8"});
+ const url = URL.createObjectURL(blob), link = document.createElement("a");
+ link.href = url; link.download = "Tishina-Guard-report.html"; link.click();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+render();
+</script>
+</body>
+</html>
